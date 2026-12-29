@@ -1,3 +1,4 @@
+from io import StringIO
 from unittest import TestCase
 from . import *
 import gzip
@@ -134,6 +135,23 @@ class UtilsTests(TestCase):
         ] == list(read_delimited(
             path, header=True, converters=int, row_type='dict',
             yield_header=False))
+
+    def test_tsv_explicit_header(self):
+        data = 'a\t4\nb\t7\n'
+        assert [
+            {'item': 'a', 'units': 4},
+            {'item': 'b', 'units': 7}
+        ] == list(read_delimited(
+            StringIO(data), header=['item', 'units'], row_type='dict',
+            converters=(str, int)))
+        assert {'a': ['a', 4], 'b': ['b', 7]} == read_delimited_as_dict(
+            StringIO(data), header=('item', 'units'), key='item',
+            converters=(str, int))
+
+    def test_tsv_explicit_header_duplicate_key(self):
+        with self.assertRaisesRegex(Exception, 'Duplicate key a'):
+            read_delimited_as_dict(
+                StringIO('a\t4\na\t7\n'), header=['item', 'units'], key='item')
 
     def test_tsv_dict(self):
         path = self.root.make_file()

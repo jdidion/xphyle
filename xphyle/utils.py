@@ -283,8 +283,8 @@ def read_delimited(
     Args:
         path_or_file: Path to the file, or a file-like object.
         sep: The field delimiter.
-        header: Either True or False to specifiy whether the file has a header,
-            or a sequence of column names.
+        header: True to read column names from the first row, False for no
+            header, or a sequence of names for a file without a header row.
         converters: callable, or iterable of callables, to call on each value.
         yield_header: If header == True, whether the first row yielded should be
             the header row.
@@ -307,10 +307,12 @@ def read_delimited(
         reader = csv.reader(fileobj, delimiter=sep, **kwargs)
         header_row = None
 
-        if header:
+        if header is True:
             header_row = next(reader)
             if yield_header:
                 yield header_row
+        elif header:
+            header_row = list(header)
 
         if converters:
             if is_iterable(converters):

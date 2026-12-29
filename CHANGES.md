@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+* Keep the first data row in `read_delimited` and `read_delimited_as_dict`
+  when column names are supplied explicitly.
+
 ## v4.4.1 (2020.12.06)
 
 * Fix #41 - Windows does not support SIGPIPE
